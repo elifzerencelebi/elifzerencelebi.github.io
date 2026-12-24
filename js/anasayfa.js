@@ -49,14 +49,14 @@ export async function kur() {
       .to('.ardinda', { opacity: 0, duration: .3 }, .35)
       .to('.kapak-el', { scale: 90, duration: .6, ease: 'power3.in' }, .4)
       .to('.perde', { opacity: 1, duration: .14 }, .84);
-    // Dizin siyahta başlar, okunurken beyaza döner
+    // Dizin siyahta başlar; ekranı tamamen kaplayınca hızla beyaza döner (üstte siyah bant kalmaz)
     const d = $('.dizin'), kar = gsap.utils.interpolate; let son = null;
     const boya = (t) => {
-      son = t; const e = sinirla((t - .35) / .4), y = (ad, a, b) => d.style.setProperty(ad, kar(a, b, e));
+      son = t; const e = sinirla((t - .3) / .22), y = (ad, a, b) => d.style.setProperty(ad, kar(a, b, e));
       if (koyuMu()) { y('--zemin', '#080808', '#171717'); y('--mur', '#f5f5f5', '#f2f2f2'); y('--el', '#8a8a8a', '#8f8f8f'); y('--soluk', '#a6a6a6', '#a6a6a6'); y('--ince', '#3a3a3a', '#3d3d3d'); d.style.setProperty('--odak', '#fff'); return; }
       d.style.setProperty('--zemin', kar('#0a0a0a', '#ffffff', e)); d.style.setProperty('--mur', e < .5 ? kar('#f5f5f5', '#8a8a8a', e * 2) : kar('#767676', '#0a0a0a', e * 2 - 1)); d.style.setProperty('--el', kar('#8a8a8a', '#4d4d4d', e)); d.style.setProperty('--soluk', kar('#a6a6a6', '#5c5c5c', e)); d.style.setProperty('--ince', kar('#3a3a3a', '#d5d5d5', e)); d.style.setProperty('--odak', e > .5 ? '#0a0a0a' : '#fff');
     };
-    ScrollTrigger.create({ trigger: d, start: 'top 55%', end: 'top -12%', scrub: true, onUpdate: (s) => boya(s.progress) });
+    ScrollTrigger.create({ trigger: d, start: 'top 20%', end: 'top -50%', scrub: true, onUpdate: (s) => boya(s.progress) });
     addEventListener('mod', () => { if (son !== null) boya(son); });
   }
   // Başka sayfadan "içindekiler" ile gelindiyse listeye in (düzen oturunca bir kez daha)
