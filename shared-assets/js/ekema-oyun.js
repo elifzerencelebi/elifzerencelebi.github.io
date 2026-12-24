@@ -30,14 +30,16 @@ export function duyHTML(p) {
   // govde.jpg'nin çanların olduğu bölgesi: kırpma CSS ile yapılır
   return `<div class="oyun oyun-duy"><div class="oyun-kadraj">${resim('ekema/govde.jpg', 'Gövdeye asılı, yukarıdan aşağı büyüyen yedi sarı çan')}
     ${p.canlar.map((c, i) => `<button type="button" class="can" style="${kes('ekema/govde.jpg', .6425, c.y, c.g, .03 + c.g * .45)}" aria-label="${i + 1}. çan, ${i ? i === 6 ? 'en kalın ses' : 'daha kalın ses' : 'en ince ses'}"></button>`).join('')}</div></div>
-    <p class="oyun-durum">Çanlara dokunun ya da 1–7 tuşlarına basın. Sesi açın.</p>`;
+    <p class="oyun-durum">Çanlara dokunun<span class="fareli"> ya da 1–7 tuşlarına basın</span>. Sesi açın.</p>`;
 }
 export function duy(kok, p) {
   const d = $$('.can', kok);
   const cal = (i) => { const b = d[i]; if (!b) return; can(p.canlar[i].hz); oyna(); b.classList.remove('caldi'); void b.offsetWidth; b.classList.add('caldi'); };
-  d.forEach((b, i) => b.addEventListener('pointerdown', () => cal(i)));
+  // Fareyle bastığı anda; dokunmada parmak kalkınca (telefonlar sese ancak o zaman izin verir)
+  let bas = false;
+  d.forEach((b, i) => b.addEventListener('pointerdown', (e) => { bas = e.pointerType === 'mouse'; if (bas) cal(i); }));
   // Klavye: Enter/Boşluk düğmede, 1–7 bölüm ekrandayken
-  d.forEach((b, i) => b.addEventListener('click', (e) => { if (e.detail === 0) cal(i); }));
+  d.forEach((b, i) => b.addEventListener('click', (e) => { if (e.detail === 0 || !bas) cal(i); bas = false; }));
   addEventListener('keydown', (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
     const n = +e.key, r = kok.getBoundingClientRect(); if (n >= 1 && n <= 7 && r.top < innerHeight && r.bottom > 0) cal(n - 1);
